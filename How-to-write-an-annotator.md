@@ -103,13 +103,144 @@ Click on the new type and on the add button. Create a ReversedToken feature and 
 
 Now click on the JCasGen button.
 
-Now add the following line:
+Now add the following line:  
 classpath*:desc/Iyas/ReverseToken.xml
 
-to these files:
-src/main/resources/META-INF/org.apache.uima.fit/types.txt
+to these files:  
+src/main/resources/META-INF/org.apache.uima.fit/types.txt  
 src/test/resources/META-INF/org.apache.uima.fit/types.txt
 
 This is essential for the automatic detection of types of uimaFit.
 
+Lastly, copy the desc/Iyas/ReverseToken.xml file into the following folders:  
+src/main/resources/desc/Iyas/  
+src/test/resources/desc/Iyas/
 
+### Writing the annotator
+
+Create the ReverseTokenizer class in the qa.qcri.qf.reversetoknizer package and write this code:
+
+`
+
+	package qa.qcri.qf.reversetokenizer;
+	
+	import java.io.FileInputStream;
+	import java.io.FileNotFoundException;
+	import java.io.IOException;
+	import java.io.InputStream;
+	
+	import opennlp.tools.tokenize.Tokenizer;
+	import opennlp.tools.tokenize.TokenizerME;
+	import opennlp.tools.tokenize.TokenizerModel;
+	import opennlp.tools.util.Span;
+	
+	import org.apache.uima.analysis_engine.AnalysisEngineProcessException;
+	import org.apache.uima.fit.descriptor.ConfigurationParameter;
+	import org.apache.uima.fit.descriptor.TypeCapability;
+	import org.apache.uima.jcas.JCas;
+	
+	import qa.qcri.qf.type.ReverseToken;
+	
+	@TypeCapability(
+			outputs = {
+					"qa.qcri.qf.type.ReverseToken"
+			})
+	public class ReverseTokenizer extends org.apache.uima.fit.component.JCasAnnotator_ImplBase {
+		
+		public static final String PARAM_TOKENIZER_MODEL = "tokenizerModel";
+		@ConfigurationParameter(name = PARAM_TOKENIZER_MODEL)
+		private String tokenizerModel;
+		
+		private Tokenizer tokenizer;
+	
+		@Override
+		public void process(JCas cas) throws AnalysisEngineProcessException {
+			
+			// Lazy loading
+			if(this.tokenizer == null) {
+				init();
+			}
+			
+			String text = cas.getDocumentText();
+			
+			Span tokenSpans[] = tokenizer.tokenizePos(text);
+			
+			for(Span span : tokenSpans) {
+				String token = text.substring(span.getStart(), span.getEnd());
+				String reversedToken = new StringBuilder(token).reverse().toString();
+				
+				ReverseToken reverseToken = new ReverseToken(cas);
+				reverseToken.setReversedToken(reversedToken);
+				reverseToken.setBegin(span.getStart());
+				reverseToken.setEnd(span.getEnd());
+				reverseToken.addToIndexes();
+			}
+		}
+	
+		private void init() {
+			try {
+				InputStream modelIn = new FileInputStream(this.tokenizerModel);			
+				TokenizerModel model = new TokenizerModel(modelIn);		
+				this.tokenizer = new TokenizerME(model);
+			} catch (FileNotFoundException e) {
+				e.printStackTrace();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+	
+	}
+`
+
+### Running the annotator
+
+Create the ReverseTokenizerRunner class in the package and write this code:
+
+`
+
+	package qa.qcri.qf.reversetokenizer;
+	
+	import static org.apache.uima.fit.factory.AnalysisEngineFactory.createEngineDescription;
+	
+	import org.apache.uima.UIMAException;
+	import org.apache.uima.fit.factory.AnalysisEngineFactory;
+	import org.apache.uima.fit.factory.JCasFactory;
+	import org.apache.uima.jcas.JCas;
+	import org.uimafit.util.JCasUtil;
+	
+	import qa.qcri.qf.type.ReverseToken;
+	import qa.qcri.qf.pipeline.Analyzer;
+	import qa.qcri.qf.pipeline.retrieval.Analyzable;
+	import qa.qcri.qf.pipeline.retrieval.SimpleContent;
+	import qa.qcri.qf.pipeline.serialization.UIMANoPersistence;
+	
+	public class ReverseTokenizerRunner {
+		
+		public static void main(String[] args) {
+	
+			Analyzable test = new SimpleContent("test", "This is an example.");
+			
+			try {
+				Analyzer analyzer = new Analyzer(new UIMANoPersistence());
+				
+				analyzer.addAE(AnalysisEngineFactory
+						.createEngine(createEngineDescription(ReverseTokenizer.class,
+								ReverseTokenizer.PARAM_TOKENIZER_MODEL,
+								"src/test/resources/opennlp-tokenizer/en-token.bin")));
+				
+				JCas cas = JCasFactory.createJCas();
+				
+				analyzer.analyze(cas, test);
+				
+				for(ReverseToken token : JCasUtil.select(cas, ReverseToken.class)) {
+					System.out.println(token.getCoveredText() + " " + token.getReversedToken());
+				}
+				
+			} catch (UIMAException e) {
+				e.printStackTrace();
+			}
+		}
+	}
+`
+
+Now run this class and look at the output.
