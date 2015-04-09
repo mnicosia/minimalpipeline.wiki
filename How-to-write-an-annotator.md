@@ -120,7 +120,7 @@ src/test/resources/desc/Iyas/
 
 Create the ReverseTokenizer class in the qa.qcri.qf.reversetoknizer package and write this code:
 
-`
+
 
 	package qa.qcri.qf.reversetokenizer;
 	
@@ -190,13 +190,13 @@ Create the ReverseTokenizer class in the qa.qcri.qf.reversetoknizer package and 
 		}
 	
 	}
-`
+
 
 ### Running the annotator
 
 Create the ReverseTokenizerRunner class in the package and write this code:
 
-`
+
 
 	package qa.qcri.qf.reversetokenizer;
 	
@@ -241,6 +241,6 @@ Create the ReverseTokenizerRunner class in the package and write this code:
 			}
 		}
 	}
-`
+
 
 Now run this class and look at the output.
