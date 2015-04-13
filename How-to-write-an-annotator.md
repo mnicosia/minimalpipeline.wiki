@@ -31,7 +31,7 @@ Copy also the en-token.bin model in that directory.
 
 We will write our code in the src/test/ directory of the minimalpipeline project. Thus, copy the opennlp-tokenizer/ folder into src/test/resources
 
-Add to the build path the JARs in he src/test/opennlp-tokenizer/ folder. Add only the maxent and tools JARs. Actually, the OpenNLP dependencies are already handled by Maven in our project. Thus the OpenNLP classes were available. But this is the correct procedure for adding a new tool in a pipeline, whenever the correspondent Maven package is not available.
+Add to the build path the JARs in he src/test/resources/opennlp-tokenizer/ folder. Add only the maxent and tools JARs. Actually, the OpenNLP dependencies are already handled by Maven in our project. Thus the OpenNLP classes were available. But this is the correct procedure for adding a new tool in a pipeline, whenever the correspondent Maven package is not available.
 
 Create a new test package in src/test/. Name it qa.qcri.qf.reversetoknizer.
 
