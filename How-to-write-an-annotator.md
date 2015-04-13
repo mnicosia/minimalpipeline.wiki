@@ -244,3 +244,33 @@ Create the ReverseTokenizerRunner class in the package and write this code:
 
 
 Now run this class and look at the output.
+
+### Possible errors
+
+* **the** `ReverseToken` **type is undefined**. For some unknown reason, the ReverseToken.xml files that you have copied in `src/main/resources/desc/Iyas/` and `src/test/resources/desc/Iyas/` may contain only the class definition. If this happens, you should check the `desc/Iyas/ReverseToken.xml` file content which should be the same as following:
+    
+    ```
+    <?xml version="1.0" encoding="UTF-8"?>
+    <typeSystemDescription xmlns="http://uima.apache.org/resourceSpecifier">
+        <name>ReverseToken</name>
+        <description/>
+        <version>1.0</version>
+        <vendor/>
+      <types>
+        <typeDescription>
+          <name>qa.qcri.qf.type.ReverseToken</name>
+          <description/>
+          <supertypeName>uima.tcas.Annotation</supertypeName>
+          <features>
+            <featureDescription>
+              <name>ReversedToken</name>
+              <description/>
+              <rangeTypeName>uima.cas.String</rangeTypeName>
+            </featureDescription>
+          </features>
+        </typeDescription>
+      </types>
+    </typeSystemDescription>
+```
+
+If any of the files is different, you may need to rebuild the `ReverseToken.xml` file as explained [before](https://github.com/mnicosia/minimalpipeline/wiki/How-to-write-an-annotator#creating-the-reversetoken-type).
