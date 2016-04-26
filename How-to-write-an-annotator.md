@@ -2,92 +2,26 @@ In this tutorial you will learn how to write an annotator using UIMA and uimaFit
 
 # The ReverseTokenizer
 
-The ReverseTokenizer is a simple annotator that performs text tokenization and in addition memorizes the reversed text of a token in a special field of a type that we will define, namely the ReverseToken.
+The ReverseTokenizer is a simple annotator that takes the token in a CAS, reverse them and store the text back in the CAS, in a special field of a type that we will define, namely the ReverseToken.
 
-## Wrapping the OpenNLP tokenizer into an annotator
+## Setting up the project
 
-Most of the time, you will develop a processor with a well defined API and you will want to build an annotator out of it.
+Open Eclipse and create a new Maven project.
 
-We will use the OpenNLP tokenizer as our reference processor.
+Open the pom.xml file with the POM editor and add the following dependencies:
 
-Download the OpenNLP distribution:
-http://apache.fastbull.org//opennlp/opennlp-1.5.3/apache-opennlp-1.5.3-bin.tar.gz
+* DKPro: search for "dkpro core asl"
+* uimaFit: search for "uimafit core"
+* the Stanford CoreNLP annotators: search for "dkpro stanford"
 
-And the tokenizer model:
-http://opennlp.sourceforge.net/models-1.5/en-token.bin
+## A Runner class for the tokenizer
 
-Here you will find some documentation about using the Java API of the OpenNLP Tokenizer:
-http://opennlp.apache.org/documentation/manual/opennlp.html#tools.tokenizer
+Let's write together a Java program that runs a tokenizer on some text. We will need to:
 
-### Running the tokenizer
-
-Deflate the OpenNLP distribution archive.
-
-Create a new "opennlp-tokenizer/" directory in the pipeline main folder.
-
-Copy the JARs under lib/ in the OpenNLP distribution folder to this new directory.
-
-Copy also the en-token.bin model in that directory.
-
-We will write our code in the src/test/ directory of the minimalpipeline project. Thus, copy the opennlp-tokenizer/ folder into src/test/resources
-
-Add to the build path the JARs in he src/test/resources/opennlp-tokenizer/ folder. Add only the maxent and tools JARs. Actually, the OpenNLP dependencies are already handled by Maven in our project. Thus the OpenNLP classes were available. But this is the correct procedure for adding a new tool in a pipeline, whenever the correspondent Maven package is not available.
-
-Create a new test package in src/test/. Name it qa.qcri.qf.reversetokenizer.
-
-Create the OpenNLPTokenizerRunner class in this package.
-
-
-	package qa.qcri.qf.reversetokenizer;
-	
-	import java.io.FileInputStream;
-	import java.io.FileNotFoundException;
-	import java.io.IOException;
-	import java.io.InputStream;
-	
-	import opennlp.tools.tokenize.Tokenizer;
-	import opennlp.tools.tokenize.TokenizerME;
-	import opennlp.tools.tokenize.TokenizerModel;
-	import opennlp.tools.util.Span;
-	
-	public class OpenNLPTokenizerRunner {
-	
-		public static void main(String[] args) {
-	
-			InputStream modelIn = null;
-			try {
-				modelIn = new FileInputStream("src/test/resources/opennlp-tokenizer/en-token.bin");
-				
-				TokenizerModel model = new TokenizerModel(modelIn);
-				
-				Tokenizer tokenizer = new TokenizerME(model);
-				
-				String tokens[] = tokenizer.tokenize("An input sample sentence.");
-				
-				Span tokenSpans[] = tokenizer.tokenizePos("An input sample sentence.");
-				
-				for(String token : tokens) {
-					System.out.println(token);
-				}
-				
-				for(Span span : tokenSpans) {
-					System.out.println(span.getStart() + " " + span.getEnd());
-				}
-	
-			} catch (FileNotFoundException e) {
-				e.printStackTrace();
-			} catch (IOException e) {
-				e.printStackTrace();
-			} finally {
-				if (modelIn != null) {
-					try {
-						modelIn.close();
-					} catch (IOException e) {
-					}
-				}
-			}
-		}
-	}
+* create a JCas with the JCasFactory and fill it with some text
+* create the tokenizer analysis engine with the AnalysisEngineFactory
+* run the segmenter on the text
+* iterate over the tokens and print them
 
 ### Creating the ReverseToken type
 
