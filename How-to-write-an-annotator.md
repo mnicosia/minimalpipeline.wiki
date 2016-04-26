@@ -2,9 +2,9 @@ In this tutorial you will learn how to write an annotator using UIMA and uimaFit
 
 # The ReverseTokenizer
 
-The ReverseTokenizer is a simple annotator that takes the tokens contained in a CAS, reverses the text in the tokens and puts the results back into the CAS, adding new annotations of a user defined type.
+The ReverseTokenizer is a simple annotator that reads the tokens already contained in a CAS, reverses the text in the tokens and puts the result back into the CAS, by adding new annotations of a user defined type.
 
-For this reason, the annotator expects that Token annotations are stored in the CAS, i.e. a Tokenizer has been applied to the text.
+For this reason, the annotator requires that Token annotations are present in the CAS, i.e. a Tokenizer has been applied to the text.
 
 ## Setting up the project
 
