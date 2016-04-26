@@ -93,4 +93,10 @@ The full code of the exercise will be published in this page after the lab.
 If there is time we can see:
 * how to add more annotators to the pipeline
 * additional methods of the JCasUtil class
+* additional features of the type system
+
+### Links
+
+* [https://uima.apache.org/d/uimafit-current/tools.uimafit.book.html#d5e110](uimaFit guide and reference) 
+* [https://dkpro.github.io/](DKPro project)
  
