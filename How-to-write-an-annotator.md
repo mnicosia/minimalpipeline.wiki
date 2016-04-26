@@ -2,7 +2,9 @@ In this tutorial you will learn how to write an annotator using UIMA and uimaFit
 
 # The ReverseTokenizer
 
-The ReverseTokenizer is a simple annotator that takes the token in a CAS, reverse them and store the text back in the CAS, in a special field of a type that we will define, namely the ReverseToken.
+The ReverseTokenizer is a simple annotator that takes the tokens contained in a CAS, reverses the text in the tokens and puts the results back into the CAS, adding new annotations of a user defined type.
+
+For this reason, the annotator expects that Token annotations are stored in the CAS, i.e. a Tokenizer has been applied to the text.
 
 ## Setting up the project
 
@@ -23,188 +25,68 @@ Let's write together a Java program that runs a tokenizer on some text. We will 
 * run the segmenter on the text
 * iterate over the tokens and print them
 
-### Creating the ReverseToken type
+## The ReverseToken annotator
+
+Now we will write the ReverseToken annotator by defining a new type and implementing the annotator.
+
+### The ReverseToken type
 
 Let's create the ReverseToken type using the UIMA tools in Eclipse.
 
+Create a folder named "typesystem" in your Java project.
+
 Right click on the project name and click New > Other > UIMA > Typesystem...
 
-Use desc/Iyas as parent folder and ReverseToken.xml as type name.
+Use "typesystem" as parent folder and type "ReverseToken.xml" as type name.
 
-The TypeSystem editor will pop up. Click on Add Type and use qa.qcri.qf.type.ReverseToken as the type name.
+The TypeSystem editor will pop up. Click on "Add Type" and use it.unitn.types.ReverseToken as the type name.
 
-Click on the new type and on the add button. Create a ReversedToken feature and set String as its range.
+Click on the new type and on the "Add" button. Create a ReversedToken feature and set String as its range.
 
 Now click on the JCasGen button.
 
-Now add the following line:  
-classpath*:desc/Iyas/ReverseToken.xml
+### Enabling automatic type detection for uimaFit
 
-to these files:  
+uimaFit searches for the user defined types in some predefined spots.
+
+Create the following files:  
 src/main/resources/META-INF/org.apache.uima.fit/types.txt  
 src/test/resources/META-INF/org.apache.uima.fit/types.txt
 
-This is essential for the automatic detection of types of uimaFit.
+Add the following line to both files:  
+classpath*:typesystem/ReverseToken.xml
 
-Lastly, copy the desc/Iyas/ReverseToken.xml file into the following folders:  
-src/main/resources/desc/Iyas/  
-src/test/resources/desc/Iyas/
+Lastly, copy the typesystem/ReverseToken.xml file into the following folders:  
+src/main/resources/typesystem/  
+src/test/resources/typesystem/
+
+This is required if you use uimaFit with Maven, in order to correctly build the project artifacts.
 
 ### Writing the annotator
 
-Create the ReverseTokenizer class in the qa.qcri.qf.reversetokenizer package and write this code:
+Let's write together the ReverseTokenizer class.
 
 
+    @TypeCapability(
+        outputs = {"it.unitn.types.ReverseToken"} 
+    ) 
+    public class ReverseTokenizer extends org.apache.uima.fit.component.JCasAnnotator_ImplBase { 
+        ... 
+    } 
 
-	package qa.qcri.qf.reversetokenizer;
-	
-	import java.io.FileInputStream;
-	import java.io.FileNotFoundException;
-	import java.io.IOException;
-	import java.io.InputStream;
-	
-	import opennlp.tools.tokenize.Tokenizer;
-	import opennlp.tools.tokenize.TokenizerME;
-	import opennlp.tools.tokenize.TokenizerModel;
-	import opennlp.tools.util.Span;
-	
-	import org.apache.uima.analysis_engine.AnalysisEngineProcessException;
-	import org.apache.uima.fit.descriptor.ConfigurationParameter;
-	import org.apache.uima.fit.descriptor.TypeCapability;
-	import org.apache.uima.jcas.JCas;
-	
-	import qa.qcri.qf.type.ReverseToken;
-	
-	@TypeCapability(
-			outputs = {
-					"qa.qcri.qf.type.ReverseToken"
-			})
-	public class ReverseTokenizer extends org.apache.uima.fit.component.JCasAnnotator_ImplBase {
-		
-		public static final String PARAM_TOKENIZER_MODEL = "tokenizerModel";
-		@ConfigurationParameter(name = PARAM_TOKENIZER_MODEL)
-		private String tokenizerModel;
-		
-		private Tokenizer tokenizer;
-	
-		@Override
-		public void process(JCas cas) throws AnalysisEngineProcessException {
-			
-			// Lazy loading
-			if(this.tokenizer == null) {
-				init();
-			}
-			
-			String text = cas.getDocumentText();
-			
-			Span tokenSpans[] = tokenizer.tokenizePos(text);
-			
-			for(Span span : tokenSpans) {
-				String token = text.substring(span.getStart(), span.getEnd());
-				String reversedToken = new StringBuilder(token).reverse().toString();
-				
-				ReverseToken reverseToken = new ReverseToken(cas);
-				reverseToken.setReversedToken(reversedToken);
-				reverseToken.setBegin(span.getStart());
-				reverseToken.setEnd(span.getEnd());
-				reverseToken.addToIndexes();
-			}
-		}
-	
-		private void init() {
-			try {
-				InputStream modelIn = new FileInputStream(this.tokenizerModel);			
-				TokenizerModel model = new TokenizerModel(modelIn);		
-				this.tokenizer = new TokenizerME(model);
-			} catch (FileNotFoundException e) {
-				e.printStackTrace();
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-		}
-	
-	}
+We have to iterate over the Token annotation to retrieve the text of each token, create a new ReverseToken for each token and fill the fields of these new annotations. 
 
-
+We can use StringBuilder to reverse the text of a token.
+	
 ### Running the annotator
 
-Create the ReverseTokenizerRunner class in the package and write this code:
+Let's create the ReverseTokenizer analysis engine in our Runner class so we can run it and retrieve its output from the CAS.
 
+## Final notes
 
+The full code of the exercise will be published in this page after the lab.
 
-	package qa.qcri.qf.reversetokenizer;
-	
-	import static org.apache.uima.fit.factory.AnalysisEngineFactory.createEngineDescription;
-	
-	import org.apache.uima.UIMAException;
-	import org.apache.uima.fit.factory.AnalysisEngineFactory;
-	import org.apache.uima.fit.factory.JCasFactory;
-	import org.apache.uima.jcas.JCas;
-	import org.uimafit.util.JCasUtil;
-	
-	import qa.qcri.qf.type.ReverseToken;
-	import qa.qcri.qf.pipeline.Analyzer;
-	import qa.qcri.qf.pipeline.retrieval.Analyzable;
-	import qa.qcri.qf.pipeline.retrieval.SimpleContent;
-	import qa.qcri.qf.pipeline.serialization.UIMANoPersistence;
-	
-	public class ReverseTokenizerRunner {
-		
-		public static void main(String[] args) {
-	
-			Analyzable test = new SimpleContent("test", "This is an example.");
-			
-			try {
-				Analyzer analyzer = new Analyzer(new UIMANoPersistence());
-				
-				analyzer.addAE(AnalysisEngineFactory
-						.createEngine(createEngineDescription(ReverseTokenizer.class,
-								ReverseTokenizer.PARAM_TOKENIZER_MODEL,
-								"src/test/resources/opennlp-tokenizer/en-token.bin")));
-				
-				JCas cas = JCasFactory.createJCas();
-				
-				analyzer.analyze(cas, test);
-				
-				for(ReverseToken token : JCasUtil.select(cas, ReverseToken.class)) {
-					System.out.println(token.getCoveredText() + " " + token.getReversedToken());
-				}
-				
-			} catch (UIMAException e) {
-				e.printStackTrace();
-			}
-		}
-	}
-
-
-Now run this class and look at the output.
-
-### Possible errors
-
-* **the** `ReverseToken` **type is undefined**. For some unknown reason, the ReverseToken.xml files that you have copied in `src/main/resources/desc/Iyas/` and `src/test/resources/desc/Iyas/` may contain only the class definition. If this happens, you should check the `desc/Iyas/ReverseToken.xml` file content which should be the same as following:
-    
-    ```
-    <?xml version="1.0" encoding="UTF-8"?>
-    <typeSystemDescription xmlns="http://uima.apache.org/resourceSpecifier">
-        <name>ReverseToken</name>
-        <description/>
-        <version>1.0</version>
-        <vendor/>
-      <types>
-        <typeDescription>
-          <name>qa.qcri.qf.type.ReverseToken</name>
-          <description/>
-          <supertypeName>uima.tcas.Annotation</supertypeName>
-          <features>
-            <featureDescription>
-              <name>ReversedToken</name>
-              <description/>
-              <rangeTypeName>uima.cas.String</rangeTypeName>
-            </featureDescription>
-          </features>
-        </typeDescription>
-      </types>
-    </typeSystemDescription>
-```
-
-If any of the files is different, you may need to rebuild the `ReverseToken.xml` file as explained [before](https://github.com/mnicosia/minimalpipeline/wiki/How-to-write-an-annotator#creating-the-reversetoken-type).
+If there is time we can see:
+* how to add more annotators to the pipeline
+* additional methods of the JCasUtil class
+ 
