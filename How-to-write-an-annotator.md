@@ -50,15 +50,19 @@ Now click on the JCasGen button.
 uimaFit searches for the user defined types in some predefined spots.
 
 Create the following files:  
-src/main/resources/META-INF/org.apache.uima.fit/types.txt  
-src/test/resources/META-INF/org.apache.uima.fit/types.txt
+
+    src/main/resources/META-INF/org.apache.uima.fit/types.txt  
+    src/test/resources/META-INF/org.apache.uima.fit/types.txt
 
 Add the following line to both files:  
-classpath*:typesystem/ReverseToken.xml
 
-Lastly, copy the typesystem/ReverseToken.xml file into the following folders:  
-src/main/resources/typesystem/  
-src/test/resources/typesystem/
+    classpath*:typesystem/ReverseToken.xml
+
+Lastly, copy the typesystem/ReverseToken.xml file into the following folders:
+
+    src/main/resources/typesystem/  
+    src/test/resources/typesystem/
+
 
 This is required if you use uimaFit with Maven, in order to correctly build the project artifacts.
 
